@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 /// True when the app should use iOS-style components.
 bool get isCupertino =>
-    defaultTargetPlatform == TargetPlatform.iOS ||
-    defaultTargetPlatform == TargetPlatform.macOS;
+    defaultTargetPlatform == .iOS ||
+    defaultTargetPlatform == .macOS;
 
 /// Shows a bottom sheet in the platform's own style: a Cupertino modal popup
 /// on iOS, a Material 3 modal bottom sheet elsewhere.
@@ -41,7 +41,7 @@ class _CupertinoSheet extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: CupertinoColors.systemBackground.resolveFrom(context),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
+          borderRadius: const .vertical(top: .circular(14)),
         ),
         child: SafeArea(
           top: false,
@@ -54,18 +54,37 @@ class _CupertinoSheet extends StatelessWidget {
                 height: 5,
                 decoration: BoxDecoration(
                   color: CupertinoColors.systemGrey3.resolveFrom(context),
-                  borderRadius: BorderRadius.circular(2.5),
+                  borderRadius: .circular(2.5),
                 ),
               ),
               const SizedBox(height: 16),
-              // Material widgets (Text styles etc.) inside need a Material
-              // ancestor; keep it transparent so the Cupertino surface shows.
-              Material(type: MaterialType.transparency, child: child),
+              Material(type: .transparency, child: child),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// App bar: large-title-less Cupertino navigation bar on iOS, Material AppBar
+/// elsewhere. Use as `Scaffold.appBar`.
+class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const AdaptiveAppBar({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Size get preferredSize => isCupertino
+      ? const .fromHeight(kMinInteractiveDimensionCupertino)
+      : const .fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    if (isCupertino) {
+      return CupertinoNavigationBar(middle: Text(title));
+    }
+    return AppBar(title: Text(title));
   }
 }
 
@@ -76,7 +95,7 @@ class AdaptiveFilledButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     required this.label,
-    this.icon,
+    this.icon
   });
 
   final VoidCallback onPressed;
@@ -88,7 +107,7 @@ class AdaptiveFilledButton extends StatelessWidget {
     if (isCupertino) {
       return CupertinoButton.filled(
         onPressed: onPressed,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const .symmetric(vertical: 14),
         child: Text(label),
       );
     }
