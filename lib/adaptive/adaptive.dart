@@ -3,16 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// True when the app should use iOS-style components.
-bool get isCupertino =>
-    defaultTargetPlatform == .iOS ||
-    defaultTargetPlatform == .macOS;
+bool get isCupertino => defaultTargetPlatform == .iOS || defaultTargetPlatform == .macOS;
 
 /// Shows a bottom sheet in the platform's own style: a Cupertino modal popup
 /// on iOS, a Material 3 modal bottom sheet elsewhere.
-Future<T?> showAdaptiveSheet<T>({
-  required BuildContext context,
-  required WidgetBuilder builder,
-}) {
+Future<T?> showAdaptiveSheet<T>({required BuildContext context, required WidgetBuilder builder}) {
   if (isCupertino) {
     return showCupertinoModalPopup<T>(
       context: context,
@@ -91,12 +86,7 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
 /// Primary action button: filled iOS button on iOS, Material FilledButton
 /// elsewhere.
 class AdaptiveFilledButton extends StatelessWidget {
-  const AdaptiveFilledButton({
-    super.key,
-    required this.onPressed,
-    required this.label,
-    this.icon
-  });
+  const AdaptiveFilledButton({super.key, required this.onPressed, required this.label, this.icon});
 
   final VoidCallback onPressed;
   final String label;
@@ -121,11 +111,7 @@ class AdaptiveFilledButton extends StatelessWidget {
 
 /// Secondary action button: tinted iOS button on iOS, OutlinedButton elsewhere.
 class AdaptiveSecondaryButton extends StatelessWidget {
-  const AdaptiveSecondaryButton({
-    super.key,
-    required this.onPressed,
-    required this.label,
-  });
+  const AdaptiveSecondaryButton({super.key, required this.onPressed, required this.label});
 
   final VoidCallback onPressed;
   final String label;

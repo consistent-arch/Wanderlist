@@ -2,30 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../adaptive/adaptive.dart';
 import '../models/trip.dart';
-import '../notifiers/trips_notifier.dart';
+import '../notifiers/trips_scope.dart';
 import '../notifiers/trips_state.dart';
 
-class HomePage extends StatefulWidget {
+class HomePage extends StatelessWidget {
   const HomePage({super.key});
-
-  @override
-  State<HomePage> createState() => _HomePageState();
-}
-
-class _HomePageState extends State<HomePage> {
-  final _notifier = TripsNotifier();
-
-  @override
-  void initState() {
-    super.initState();
-    _notifier.fetchTrips();
-  }
-
-  @override
-  void dispose() {
-    _notifier.dispose();
-    super.dispose();
-  }
 
   Future<void> _showTrip(BuildContext context, Trip trip) async {
     final saved = await showAdaptiveSheet<bool>(
@@ -41,10 +22,10 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const AdaptiveAppBar(title: 'Upcoming trips'),
-      body: ListenableBuilder(
-        listenable: _notifier,
-        builder: (context, _) {
-          return switch (_notifier.state) {
+      body: Builder(
+        builder: (context) {
+          final notifier = context.tripsNotifier;
+          return switch (notifier.state) {
             TripsLoading() => const Center(child: CircularProgressIndicator()),
             TripsError() => Center(
               child: Column(
@@ -52,10 +33,7 @@ class _HomePageState extends State<HomePage> {
                 children: [
                   const Text('Couldn\'t load your trips'),
                   const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _notifier.fetchTrips,
-                    child: const Text('Retry'),
-                  ),
+                  FilledButton(onPressed: notifier.fetchTrips, child: const Text('Retry')),
                 ],
               ),
             ),
@@ -66,9 +44,7 @@ class _HomePageState extends State<HomePage> {
                 final trip = trips[i];
                 return ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .primaryContainer,
+                    backgroundColor: Theme.of(context).colorScheme.primaryContainer,
                     child: Icon(trip.icon),
                   ),
                   title: Text(trip.title),
