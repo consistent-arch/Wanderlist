@@ -16,6 +16,10 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  alchemist: ^0.14.1
+  golden_toolkit: ^0.15.0
+  meta: ^1.19.0
+  mocktail: ^1.0.5
 
 flutter:
   uses-material-design: true
