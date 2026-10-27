@@ -1,4 +1,5 @@
 import 'package:alchemist/alchemist.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart' as test;
 import 'package:golden_toolkit/golden_toolkit.dart';
@@ -21,7 +22,7 @@ abstract interface class _Device {
 }
 
 @isTestGroup
-void _goldenTest(
+void appGoldenTest(
   String title, {
   required String fileName,
   required WidgetBuilder builder,
@@ -33,18 +34,33 @@ void _goldenTest(
   TargetPlatform? platform,
 }) {
   test.group(title, () {
-    test.setUp(() => setUp?.call());
-    test.tearDown(() => tearDown?.call());
+    test.setUp(() {
+      debugDefaultTargetPlatformOverride = platform;
+      setUp?.call();
+    });
+    test.tearDown(() {
+      tearDown?.call();
+      debugDefaultTargetPlatformOverride = null;
+    });
 
     goldenTest(
       'Wanderlist - $title',
       fileName: fileName,
-      builder: _runTest(
+      builder: _buildScenarios(
         child: Builder(builder: builder),
         platform: platform,
       ),
       pumpBeforeTest: pumpBeforeTest,
-      whilePerforming: whilePerforming,
+      // flutter_test fails the test if a debug override is still set when the
+      // body ends, which is before any tearDown runs. The golden runner calls
+      // the returned cleanup at the very end of the body, so reset it there.
+      whilePerforming: (tester) async {
+        final cleanup = await whilePerforming?.call(tester);
+        return () async {
+          await cleanup?.call();
+          debugDefaultTargetPlatformOverride = null;
+        };
+      },
       pumpWidget: async ? onlyPumpAsyncWidget : onlyPumpWidget,
     );
   });
@@ -53,7 +69,7 @@ void _goldenTest(
 Future<void> onlyPumpAsyncWidget(test.WidgetTester tester, Widget widget) =>
     tester.runAsync(() => tester.pumpWidget(widget));
 
-ValueGetter<Widget> _runTest({required Widget child, TargetPlatform? platform}) {
+ValueGetter<Widget> _buildScenarios({required Widget child, TargetPlatform? platform}) {
   final children = <Widget>[
     for (final device in [_Device.iphoneSE, _Device.iphone12])
       for (final theme in _Theme.values)
@@ -64,9 +80,9 @@ ValueGetter<Widget> _runTest({required Widget child, TargetPlatform? platform}) 
             constraints: .tight(device.size),
             child: MaterialApp(
               theme: (switch (theme) {
-                .dark => .dark(),
-                .light => .light(),
-              })..copyWith(platform: platform),
+                _Theme.dark => ThemeData.dark(),
+                _Theme.light => ThemeData.light(),
+              }).copyWith(platform: platform),
               home: Builder(
                 builder: (context) => MediaQuery(
                   data: MediaQuery.of(context).copyWith(size: device.size),

@@ -2,12 +2,13 @@ import 'package:flutter/widgets.dart';
 
 import 'trips_notifier.dart';
 
-/// Creates the [TripsNotifier], starts the first fetch and exposes it to the
-/// subtree. Read it with `context.tripsNotifier` (rebuilds on change) or
+/// Builds the [TripsNotifier] with [builder], owns it (disposes it) and exposes
+/// it to the subtree. Starting the first fetch is up to [builder]. Read it with `context.tripsNotifier` (rebuilds on change) or
 /// `context.readTripsNotifier` (no subscription, e.g. in callbacks).
 class TripsScope extends StatefulWidget {
-  const TripsScope({super.key, required this.child});
+  const TripsScope({super.key, required this.builder, required this.child});
 
+  final TripsNotifier Function(BuildContext context) builder;
   final Widget child;
 
   @override
@@ -15,12 +16,12 @@ class TripsScope extends StatefulWidget {
 }
 
 class _TripsScopeState extends State<TripsScope> {
-  final _notifier = TripsNotifier();
+  late final TripsNotifier _notifier;
 
   @override
   void initState() {
     super.initState();
-    _notifier.fetchTrips();
+    _notifier = widget.builder(context);
   }
 
   @override

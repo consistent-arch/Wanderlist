@@ -1,40 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../models/trip.dart';
+import '../repositories/trips_repository.dart';
 import 'trips_state.dart';
 
-const _sampleTrips = [
-  Trip(
-    'Kyoto',
-    'Japan',
-    'Mar 3 – 10',
-    Icons.temple_buddhist_outlined,
-    'Cherry blossoms, tea houses and quiet temple mornings.',
-  ),
-  Trip(
-    'Reykjavík',
-    'Iceland',
-    'Apr 14 – 19',
-    Icons.landscape_outlined,
-    'Hot springs, black sand beaches and a shot at the aurora.',
-  ),
-  Trip(
-    'Lisbon',
-    'Portugal',
-    'Jun 2 – 8',
-    Icons.tram_outlined,
-    'Tiled streets, yellow trams and pastéis de nata.',
-  ),
-  Trip(
-    'Cape Town',
-    'South Africa',
-    'Sep 21 – 28',
-    Icons.terrain_outlined,
-    'Table Mountain hikes and coastal drives along Chapman\'s Peak.',
-  ),
-];
-
 class TripsNotifier extends ChangeNotifier {
+  TripsNotifier(this._repository);
+
+  final TripsRepository _repository;
+
   TripsState _state = const TripsLoading();
   bool _disposed = false;
 
@@ -44,9 +17,7 @@ class TripsNotifier extends ChangeNotifier {
     _emit(const TripsLoading());
 
     try {
-      await Future<void>.delayed(const Duration(seconds: 2));
-
-      _emit(const TripsSuccess(_sampleTrips));
+      _emit(TripsSuccess(await _repository.fetchTrips()));
     } catch (e) {
       _emit(TripsError(e));
     }
