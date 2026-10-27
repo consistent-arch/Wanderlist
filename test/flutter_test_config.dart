@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:alchemist/alchemist.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,7 +11,14 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   await _loadCupertinoFonts();
 
   return AlchemistConfig.runWithConfig(
-    config: const AlchemistConfig(ciGoldensConfig: CiGoldensConfig(enabled: false)),
+    config: AlchemistConfig(
+      ciGoldensConfig: const CiGoldensConfig(enabled: false),
+      goldenTestTheme: GoldenTestTheme(
+        backgroundColor: Colors.white,
+        borderColor: Colors.black12,
+        nameTextStyle: const TextStyle(fontSize: 18, color: Colors.black),
+      ),
+    ),
     run: testMain,
   );
 }

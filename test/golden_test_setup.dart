@@ -26,7 +26,6 @@ void appGoldenTest(
   String title, {
   required String fileName,
   required WidgetBuilder builder,
-  bool async = false,
   PumpAction pumpBeforeTest = onlyPumpAndSettle,
   VoidCallback? setUp,
   VoidCallback? tearDown,
@@ -61,13 +60,10 @@ void appGoldenTest(
           debugDefaultTargetPlatformOverride = null;
         };
       },
-      pumpWidget: async ? onlyPumpAsyncWidget : onlyPumpWidget,
+      pumpWidget: onlyPumpWidget,
     );
   });
 }
-
-Future<void> onlyPumpAsyncWidget(test.WidgetTester tester, Widget widget) =>
-    tester.runAsync(() => tester.pumpWidget(widget));
 
 ValueGetter<Widget> _buildScenarios({required Widget child, TargetPlatform? platform}) {
   final children = <Widget>[
@@ -80,8 +76,8 @@ ValueGetter<Widget> _buildScenarios({required Widget child, TargetPlatform? plat
             constraints: .tight(device.size),
             child: MaterialApp(
               theme: (switch (theme) {
-                _Theme.dark => ThemeData.dark(),
-                _Theme.light => ThemeData.light(),
+                .dark => ThemeData.dark(),
+                .light => ThemeData.light(),
               }).copyWith(platform: platform),
               home: Builder(
                 builder: (context) => MediaQuery(

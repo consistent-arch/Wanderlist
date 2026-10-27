@@ -11,6 +11,7 @@ Future<T?> showAdaptiveSheet<T>({required BuildContext context, required WidgetB
   if (isCupertino) {
     return showCupertinoModalPopup<T>(
       context: context,
+      useRootNavigator: false,
       barrierDismissible: true,
       builder: (context) => _CupertinoSheet(child: builder(context)),
     );
@@ -31,11 +32,15 @@ class _CupertinoSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Cupertino dynamic colours resolve against CupertinoTheme, which inside
+    // the popup route does not follow the Material theme's brightness, so
+    // take the colours from the Material colour scheme instead.
+    final colors = Theme.of(context).colorScheme;
     return CupertinoPopupSurface(
       isSurfacePainted: false,
       child: Container(
         decoration: BoxDecoration(
-          color: CupertinoColors.systemBackground.resolveFrom(context),
+          color: colors.surface,
           borderRadius: const .vertical(top: .circular(14)),
         ),
         child: SafeArea(
@@ -48,7 +53,7 @@ class _CupertinoSheet extends StatelessWidget {
                 width: 36,
                 height: 5,
                 decoration: BoxDecoration(
-                  color: CupertinoColors.systemGrey3.resolveFrom(context),
+                  color: colors.outlineVariant,
                   borderRadius: .circular(2.5),
                 ),
               ),
@@ -77,7 +82,13 @@ class AdaptiveAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     if (isCupertino) {
-      return CupertinoNavigationBar(middle: Text(title));
+      // Pass colours explicitly: the bar's default background is never
+      // resolved to its dark variant, so take both from the Material theme.
+      final colors = Theme.of(context).colorScheme;
+      return CupertinoNavigationBar(
+        backgroundColor: colors.surface,
+        middle: Text(title, style: TextStyle(color: colors.onSurface)),
+      );
     }
     return AppBar(title: Text(title));
   }
