@@ -26,10 +26,6 @@ void main() {
     testWidgets('shows an error and recovers on retry', (tester) async {
       // TODO: Implement test case
     });
-
-    testWidgets('respects the system back button on the sheet', (tester) async {
-      // TODO: Implement test case
-    });
   });
 }
 
