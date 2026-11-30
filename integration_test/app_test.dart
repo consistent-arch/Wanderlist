@@ -16,15 +16,63 @@ void main() {
 
   group('Wanderlist app', () {
     testWidgets('shows shimmer at app start up until data is loaded', (tester) async {
-      // TODO: Implement test case
+      final repository = _HangingTripsRepository();
+      await tester.pumpWidget(_app(repository));
+      
+      await tester.pump(Duration(seconds: 2));
+      
+      expect(find.byType(Shimmer), findsOneWidget);
+      expect(find.byType(ListTile), findsNothing);
+      
+      await tester.pump(const Duration(seconds: 2));
+
+      expect(find.byType(Shimmer), findsOneWidget);
+      expect(find.byType(ListTile), findsNothing);
+      
+      repository.complete();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Shimmer), findsNothing);
+      expect(find.byType(ListTile), findsNWidgets(sampleTrips.length));
     });
 
     testWidgets('loads trips, opens a trip and saves it', (tester) async {
-      // TODO: Implement test case
+      await tester.pumpWidget(DemoApp());
+      
+      await tester.pumpAndSettle();
+      
+      expect(find.byType(ListTile), findsNWidgets(sampleTrips.length));
+      for(final trip in sampleTrips){
+        expect(find.text(trip.title), findsOneWidget);
+      }
+      
+      await tester.tap(find.widgetWithText(ListTile, 'Kyoto'));
+      await tester.pumpAndSettle();
+      
+      expect(find.byType(TripSheet), findsOneWidget);
+      expect(find.text(sampleTrips.first.note), findsOneWidget);
+      
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      
+      expect(find.byType(TripSheet), findsNothing);
+      expect(find.text('Kyoto saved'), findsOneWidget);
     });
 
     testWidgets('shows an error and recovers on retry', (tester) async {
-      // TODO: Implement test case
+      final repository = _FlakyTripsRepository();
+      await tester.pumpWidget(_app(repository));
+      
+      await tester.pumpAndSettle();
+      
+      expect(find.text('Couldn\'t load your trips'), findsOneWidget);
+      expect(find.byType(ListTile), findsNothing);
+      
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Couldn\'t load your trips'), findsNothing);
+      expect(find.byType(ListTile), findsNWidgets(sampleTrips.length));
     });
   });
 }
