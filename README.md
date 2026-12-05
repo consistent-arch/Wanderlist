@@ -2,6 +2,20 @@
 
 A new Flutter project.
 
+### Command to boot android emulator and run integration test
+```yml
+      - name: Run integration tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 3072
+          script: flutter test integration_test
+```
+
 ### Command to find and boot ios simulator
 ```yml
       - name: Start iOS simulator
