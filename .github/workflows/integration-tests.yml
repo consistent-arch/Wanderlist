@@ -9,7 +9,7 @@ on:
 concurrency:
   group: integration-test
   cancel-in-progress: true
-  
+
 jobs:
   android:
     name: Android integration Tests
@@ -22,6 +22,8 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
 
       - uses: subosito/flutter-action@v2
         with:
@@ -39,9 +41,9 @@ jobs:
       - name: Run integration tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 29
           arch: x86_64
-          target: google_apis
+          target: default
           profile: pixel_6
           disable-animations: true
           script: flutter test integration_test
