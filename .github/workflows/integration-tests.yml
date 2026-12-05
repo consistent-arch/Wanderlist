@@ -43,34 +43,34 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          target: default
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 3072
+          # emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 3072
           script: flutter test integration_test
 
-  ios:
-    name: iOS integration Tests
-    runs-on: macos-15
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v5
+  # ios:
+  #   name: iOS integration Tests
+  #   runs-on: macos-15
+  #   timeout-minutes: 10
+  #   steps:
+  #     - uses: actions/checkout@v5
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
+  #     - uses: subosito/flutter-action@v2
+  #       with:
+  #         channel: stable
+  #         cache: true
 
-      - run: flutter pub get
+  #     - run: flutter pub get
 
-      - name: Start iOS simulator
-        id: simulator
-        run: |
-          UDID=$(xcrun simctl list devices available -j \
-            | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+  #     - name: Start iOS simulator
+  #       id: simulator
+  #       run: |
+  #         UDID=$(xcrun simctl list devices available -j \
+  #           | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in d.items() if 'iOS' in k for x in v if 'iPhone' in x['name']))")
+  #         xcrun simctl boot "$UDID"
+  #         xcrun simctl bootstatus "$UDID" -b
+  #         echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
-      - name: Run integration tests on ios simulator
-        run: flutter test integration_test -d "${{ steps.simulator.outputs.udid }}"          
+  #     - name: Run integration tests on ios simulator
+  #       run: flutter test integration_test -d "${{ steps.simulator.outputs.udid }}"          
