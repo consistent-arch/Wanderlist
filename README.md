@@ -10,9 +10,9 @@ A new Flutter project.
           api-level: 34
           arch: x86_64
           target: default
-          profile: pixel_6
+          profile: pixel_2
+          disk-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -memory 3072
           script: flutter test integration_test
 ```
 
