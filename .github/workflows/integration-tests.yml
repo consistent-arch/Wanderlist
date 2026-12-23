@@ -14,7 +14,7 @@ jobs:
   android:
     name: Android integration Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -26,6 +26,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Saves the downloaded flutter SDK after the first run and reuses it on later runs, so setup is faster
           cache: true
 
       - run: flutter pub get
@@ -49,12 +50,19 @@ jobs:
       - name: Run integration tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          # Run with Android 14
           api-level: 34
+          # CPU of the emulated phone
           arch: x86_64
+          # The system image type
           target: default
+          # The hardware model, which sets screen size and resolution
           profile: pixel_2
+          # Storage for the virtual phone, in this case 4GB
           disk-size: 4096M
+          # Turns off screen transitions
           disable-animations: true
+          # The command to run once the emulator is booted. WHen it finishes, the emulator shuts down
           script: flutter test integration_test
 
   ios:
@@ -83,7 +91,7 @@ jobs:
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
 
       - name: Run integration tests on ios simulator
-        run: flutter test integration_test -d "${{ steps.simulator.outputs.udid }}"
+        run: flutter test integration_test -d "${{ steps.simulator.outputs.udid }}" -v
 
   # notify:
   #   name: Notify Slack
