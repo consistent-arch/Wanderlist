@@ -67,7 +67,7 @@ jobs:
 
   ios:
     name: iOS integration Tests
-    runs-on: macos-15-intel
+    runs-on: macos-26-intel
     # runs-on: macos-15
     # timeout-minutes: 10
     steps:
