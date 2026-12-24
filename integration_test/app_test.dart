@@ -53,8 +53,12 @@ void main() {
       expect(find.text(sampleTrips.first.note), findsOneWidget);
       
       await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-      
+      // Don't use pumpAndSettle here: on iOS the confirmation is a dialog that
+      // dismisses itself after 1200ms, and on a slow runner settling can take
+      // longer than that, so the dialog would be gone before we assert on it.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
       expect(find.byType(TripSheet), findsNothing);
       expect(find.text('Kyoto saved'), findsOneWidget);
     });

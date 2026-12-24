@@ -1,5 +1,13 @@
 name: Integration Tests
 
+# Every Saturday at 02:00 UTC (03:00 Nigeria time, WAT = UTC+1)
+    #
+    #   ┌───────── minute        (0)  -> on the hour, :00
+    #   │ ┌─────── hour          (2)  -> 02:00 UTC
+    #   │ │ ┌───── day of month  (*)  -> any day
+    #   │ │ │ ┌─── month         (*)  -> any month
+    #   │ │ │ │ ┌─ day of week   (6)  -> Saturday (0 = Sunday ... 6 = Saturday)
+    #   │ │ │ │ │
 on:
   schedule:
     - cron: "0 2 * * *"
